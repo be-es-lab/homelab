@@ -10,7 +10,7 @@ A second site gets its own firewall, its own address range and only the doors it
 - **What the business needs:** the office gets the internet; the PLC stays cut off; the HQ OT engineer reaches the PLC through the HQ jump host; the firewall is managed from one place only.
 - **The goal in one line (blast radius):** a hacked office PC can’t reach the PLC or the firewall, and a hacked PLC can’t phone home.
 
-This guide is written for any firewall brand. Section 4 says where each step lives in OPNsense, pfSense, FortiGate and Sophos. The tunnel’s build steps are in the [VPN build guide](../s9-ipsec/vpn-build-guide.md); the rules are in the [FW-B policy](../policy/policy-fw-b.md); this guide covers what Site B needs around it.
+This guide is written for any firewall brand. Section 4 says where each step lives in OPNsense, pfSense, FortiGate and Sophos. The tunnel’s build steps are in the [VPN build guide](../s9-ipsec/vpn-build-guide.md); the rules are in the [FW-B policy](../s4-policy/policy-fw-b.md); this guide covers what Site B needs around it.
 
 ## 2 The map
 

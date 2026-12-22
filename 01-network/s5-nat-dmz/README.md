@@ -1,6 +1,6 @@
 # S5: Publishing a server safely (NAT + DMZ) and following the packet
 
-*10 Dec 2026 · FW-A (OPNsense) · rules and intents I8, I9 in [../policy/policy-fw-a.md](../policy/policy-fw-a.md)*
+*10 Dec 2026 · FW-A (OPNsense) · rules and intents I8, I9 in [../s4-policy/policy-fw-a.md](../s4-policy/policy-fw-a.md)*
 
 ## A. Publishing a server: NAT + DMZ
 

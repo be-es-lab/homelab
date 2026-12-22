@@ -1,6 +1,6 @@
 # S7: Locking down firewall admin access (MGMT VLAN 99)
 
-*11 Dec 2026 · FW-A (OPNsense) · closes finding F4 · intent I11 in [../policy/policy-fw-a.md](../policy/policy-fw-a.md)*
+*11 Dec 2026 · FW-A (OPNsense) · closes finding F4 · intent I11 in [../s4-policy/policy-fw-a.md](../s4-policy/policy-fw-a.md)*
 
 ## 1. The problem
 Any office PC could reach the firewall's login page (attacker-view scan, 10 Dec: pc1 → 10.10.10.1:443 **open**). The firewall controls every door in the company, so an infected PC must not even be able to knock on its admin pages. Cause: OPNsense's automatic **anti-lockout** rule, which sits above your own rules on LAN.
