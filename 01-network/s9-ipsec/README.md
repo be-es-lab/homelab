@@ -49,6 +49,22 @@ The first attempt came up half way. The full ladder is in [vpn-build-guide.md](v
 
 **Lab-only:** real sites sit on different ISP networks, where reply-to does what it should; production keeps it on.
 
+## Breaking it on purpose (22 Dec)
+
+Four faults planted one at a time in the working tunnel, each found from the evidence and undone before the next.
+
+| Fault | Breaks at | Tunnel status | Test srv1 → PLC:502 | Line that names it | Fix |
+|---|---|---|---|---|---|
+| Wrong pre-shared key | phase 1, `IKE_AUTH` | down | fails | side that answered: `tried 1 shared key for … but MAC mismatched` | same key on both ends |
+| Encryption settings differ | phase 1, `IKE_SA_INIT` | down | fails | side that answered: `received proposals` vs `configured proposals` | same settings on both ends |
+| Route missing on FW-A | after the tunnel | **connected** | refused by the lab's ISP router (a real one would usually drop it: timeout) | live log on FW-A: out on **WAN**, not IPsec | restore the route |
+| Allow rule off on FW-B | far side's rules | **connected** | timeout | live log on FW-B: `IPsec: block all` | restore the rule |
+
+What it taught me:
+- **Read the log of the side that answered.** The caller only learns "failed"; the reason stays with the other end.
+- **"Connected" doesn't mean traffic uses the tunnel.** Check which interface it leaves by.
+- **A missing route is also a leak:** the PLC traffic left on the internet side, unencrypted. Blocking private addresses from leaving on WAN would stop that.
+
 ## In a real company
 - Certificates instead of a pre-shared key once there is more than one tunnel; a PSK, if used, is long, random and handed over out of band.
 - Monitoring alerts when the tunnel drops or its bytes stop counting.

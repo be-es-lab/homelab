@@ -21,12 +21,13 @@ The network of an invented small manufacturing company, built on my own hardware
 
 | Folder | What it shows |
 |---|---|
+| [Runbook: a user can't connect](01-network/runbook-user-cant-connect.md) | My step-by-step method, from the user's PC through the firewall to the server, with a worked example |
 | [01-network/s4-policy](01-network/s4-policy) | Rule bases for both firewalls ([FW-A](01-network/s4-policy/policy-fw-a.md), [FW-B](01-network/s4-policy/policy-fw-b.md)): every rule tied to a business intent, an owner and a proof; findings and change logs. `policy.md` is the first version, kept as history |
 | [01-network/s5-nat-dmz](01-network/s5-nat-dmz/README.md) | Publishing a webshop through a DMZ; the follow-the-packet troubleshooting method |
-| [01-network/s6-tickets](01-network/s6-tickets/README.md) | Six troubleshooting tickets closed as Step / Cause / Proof / Fix |
+| [01-network/s6-tickets](01-network/s6-tickets/README.md) | Seven troubleshooting tickets closed as Step / Cause / Proof / Fix |
 | [01-network/s7-mgmt](01-network/s7-mgmt/README.md) | Firewall admin access moved to a management VLAN; a side door found by scanning from the attacker's side |
 | [01-network/s8-site-b](01-network/s8-site-b/README.md) | A second site built from my own recipe, written vendor-neutral (OPNsense, pfSense, FortiGate, Sophos) |
-| [01-network/s9-ipsec](01-network/s9-ipsec/README.md) | The site-to-site tunnel, how it was proven, and the reply-to fault found with a packet capture; plus a vendor-neutral [VPN build guide](01-network/s9-ipsec/vpn-build-guide.md) |
+| [01-network/s9-ipsec](01-network/s9-ipsec/README.md) | The site-to-site tunnel, how it was proven, the reply-to fault found with a packet capture, and four faults planted on purpose with the log line that names each; plus a vendor-neutral [VPN build guide](01-network/s9-ipsec/vpn-build-guide.md) |
 
 Earlier work (fundamentals F1, F3 and F4, and the S1 IP plan) is in its own folders.
 

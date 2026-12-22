@@ -16,6 +16,7 @@ The method behind all of them: reproduce with the user's exact test → read the
 | [L2-4](#l2-4-sales-cant-open-the-webshop-from-the-office) | timeout | not a fault: an admin-page block, business need | live | solo, 1 hint |
 | [T-2012](#t-2012-jump-host-cant-reach-the-site-b-plc) | timeout through a VPN tunnel | PLC's own firewall dropping the jump host | tabletop | guided |
 | [T-2112](#t-2112-office-user-cant-log-in-to-the-jump-host) | timeout | a contractor's change on the jump host's own firewall | tabletop | half-guided, 0 hints |
+| [T-2212](#t-2212-nobody-in-accounting-can-open-the-erp) | timeout | wrong gateway on the server after a vendor's change | tabletop | solo, 1 hint |
 
 ---
 
@@ -78,3 +79,16 @@ Jana (pc1) → SSH to srv1 → "connection timed out" since this morning. The ad
 - **Fix:** backed up the ruleset, removed the drop in memory → Jana ✅, admin ✅. Still owed (graded down): the same change in the file, or it returns at the next reboot; and the change owner + IT lead decide the scope, because CHG-1221 conflicts with policy I2 (the office may use the jump host). Redo as a proper change, tested from one PC that must keep access and one that must lose it.
 
 **Rule taken from it:** "survives a reboot" means memory, file and boot switch; and someone's approved change is rolled back and reported, not silently deleted.
+
+## T-2212 "Nobody in accounting can open the ERP"
+
+Accounting (pc1) → 10.10.20.20:443 → timeout since this morning. File shares work. An IT colleague opens the ERP from the jump host without a problem.
+
+- **Step:** 5 (port), on the way back. FW-A passes the knock and it reaches erp1, which listens on 443 but sends no answer.
+- **Cause:** a vendor's change the evening before (CHG-1230) set erp1's gateway to 10.10.20.254 instead of 10.10.20.1, so answers couldn't leave the subnet.
+- **Proof:** `tcpdump` on erp1 showed only `[S]`; after changing just the route it showed `[S.]`. The jump host always worked because it sits in the same subnet and never uses the gateway.
+- **Fix:** backed up the config, corrected the route in the file and in memory (`ip route replace`), so it survives a reboot. Accounting confirmed. IT lead and vendor told: test a change from a user's PC, not from the server's own subnet.
+
+What I got wrong on the way: I saw the wrong gateway early and dropped it, because "IT could connect". And I first corrected only the file, while the running route was still wrong.
+
+**Rule taken from it:** before trusting a test, ask which path it took.
