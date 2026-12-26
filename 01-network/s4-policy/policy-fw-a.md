@@ -1,6 +1,6 @@
 # FW-A firewall policy (HQ, Site A)
 
-*Version 7 · 21 Dec 2026 · OPNsense 26.7.11p1 · Author: Simon · Review: every 6 months or whenever a rule changes · Next forced review: 31 Jan 2027 (I10 expiry)*
+*Version 8 · 26 Dec 2026 · OPNsense 26.7.11p1 · Author: Simon · Review: every 6 months or whenever a rule changes · Next forced review: 31 Jan 2027 (I10 expiry)*
 
 Every rule exists because the business needs something. This document lists those needs (**intents**), the rules that implement them, who owns each one, why it exists and how it was proven. A rule that isn't linked to an intent here shouldn't be on the firewall.
 
@@ -94,7 +94,7 @@ NET_PRIVATE (10.0.0.0/8) also covers Site B (10.20.0.0/16), so the office can't 
 | 3 | Block | TCP/UDP | NET_SERVERS | any | 53 | yes | SRV: block other DNS | I1 |
 | 4 | Pass | TCP | HOST_JUMP | HOST_WEB1 | 22 | yes | SRV: jump host SSH to web1 | I2 |
 | 5 | Pass | TCP | HOST_JUMP | NET_OT | PORTS_OT | yes | SRV: jump host to OT | I2 |
-| **6** | **Pass** | **TCP** | **10.10.20.10** (→ HOST_JUMP, F10) | **10.20.30.145** | **502** | **yes** | **SRV: jump host → Site B PLC (Modbus)** | **I13** |
+| **6** | **Pass** | **TCP** | **HOST_JUMP** | **10.20.30.145** (F10) | **502** | **yes** | **SRV: jump host → Site B PLC (Modbus)** | **I13** |
 | 7 | Block | any | NET_SERVERS | NET_PRIVATE | any | yes | SRV: block other internal | I4 |
 | 8 | Pass | any | NET_SERVERS | any | any | no | SRV: internet | I5 (F1) |
 
@@ -142,9 +142,9 @@ Site B can't start anything toward HQ. Replies to srv1's connections come back t
 | # | Action | Proto | Source | Destination | Port | Log | Description | Intent |
 |---|---|---|---|---|---|---|---|---|
 | 1 | Pass | TCP | any | HOST_WEB1 | 443 | yes | WAN: webshop (HTTPS) to web1 (DMZ) | I8 |
-| 2 | Pass | TCP | HOST_AGENCY | HOST_WEB1 | 22 | yes | WAN: agency SFTP to web1 · S6-R1 · expires 31 Jan 2027 | I10 |
-| **3** | **Pass** | **UDP** | **203.0.113.2/32** (FW-B) | **WAN address** | **PORTS_IPSEC** | **yes** | **WAN: IKE from FW-B** | **I13** |
-| **4** | **Pass** | **ESP** | **203.0.113.2/32** (FW-B) | **WAN address** | — | **yes** | **WAN: ESP from FW-B** | **I13** |
+| 2 | Pass | TCP | HOST_AGENCY | HOST_WEB1 | 22 | yes | WAN: agency SFTP to web1 · S6-R1 · expires 31 Jan 2027 → VPN | I10 |
+| **3** | **Pass** | **UDP** | **203.0.113.2/32** (FW-B) | **WAN address** | **PORTS_IPSEC** | **yes** | **IPsec: IKE from FW-B** | **I13** |
+| **4** | **Pass** | **ESP** | **203.0.113.2/32** (FW-B) | **WAN address** | — | **yes** | **IPsec: ESP from FW-B** | **I13** |
 
 Rules 1–2 point at web1's **inside** address: Destination NAT rewrites the destination before the rule is checked. Rule 2's source restriction lives in the rule, not only in the NAT: NAT never gives permission. Everything else on WAN hits the default deny (logged).
 
@@ -209,8 +209,9 @@ Rules 1–2 point at web1's **inside** address: Destination NAT rewrites the des
 | F7 | Third-party SSH door on WAN (I10) | Hacked agency office, pre-auth sshd bugs, shared IP, exceptions outliving their reason | Jail + SFTP only + keys done; still: patch OpenSSH, confirm the IP, review 31 Jan, move to VPN | IT lead + sales | Mitigated |
 | F8 | GUI login password-only | Stolen password = full control | Named admin + TOTP; root break-glass with own seed | IT lead | Closed 19 Dec (record a must-break test: password only → refused) |
 | F9 | Drift: alias PORT_FW_ADMIN holds 443 + 22; docs said 443 only | Low (SSH off) | Remove 22 or document why; same name and content on FW-A and FW-B | IT lead | Open |
-| F10 | SERVERS rule 6 uses a typed address, not HOST_JUMP | Drift if the jump host moves | Switch the source to HOST_JUMP | IT lead | Open |
+| F10 | SERVERS rule 6 used typed addresses | Drift if the jump host or the PLC moves | Source → HOST_JUMP (done 26 Dec); destination → an alias for the Site B PLC | IT lead | Open (source done) |
 | F11 | Tunnel authenticates with a pre-shared key | A leaked key lets anyone pose as the peer | Fine for one tunnel if long and random; with more sites move to certificates | IT lead | Accepted |
+| F12 | OFFICE rule 4 "SSH to jump host" allowed PORTS_FW_BLOCK (22, 80, 443) instead of 22, found by comparing the rules with this document | Any web page started on the jump host would have been open to the whole office | Port set to 22. pc1 → jump host: 80 and 443 changed from refused to timeout, 22 still works | IT lead | Closed 24 Dec |
 
 ## Change log
 
@@ -223,3 +224,5 @@ Rules 1–2 point at web1's **inside** address: Destination NAT rewrites the des
 | 15 Dec 2026 | HOST_SALES + OFFICE rule 7 (I12); F5 closed |
 | **19 Dec 2026** | **Named admin + TOTP MFA, root break-glass seed (F8 closed) · IPsec tunnel to FW-B (route-based, reqid 10), WAN rules 3–4 (IKE/ESP from FW-B, logged), gateway IPSEC10_GW, route 10.20.0.0/16, SERVERS rule 6 (I13), IPsec tab block all · reply-to disabled globally (lab) · snapshots `pre-ipsec` / `ipsec-done`, encrypted backups** |
 | 21 Dec 2026 | Document v7: I13, rules and findings F10–F11 added |
+| 24 Dec 2026 | F12: OFFICE rule 4 allows only port 22 again |
+| 26 Dec 2026 | Document v8, compared with a real export: MGMT rule 3 was in this document but missing on the firewall → added · OFFICE rule 6 logged although busy traffic shouldn't be → logging off · SERVERS rule 6 source → HOST_JUMP (F10) · descriptions of WAN rules 2–4 corrected here |

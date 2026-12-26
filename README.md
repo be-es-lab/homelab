@@ -29,6 +29,8 @@ The network of an invented small manufacturing company, built on my own hardware
 | [01-network/s8-site-b](01-network/s8-site-b/README.md) | A second site built from my own recipe, written vendor-neutral (OPNsense, pfSense, FortiGate, Sophos) |
 | [01-network/s9-ipsec](01-network/s9-ipsec/README.md) | The site-to-site tunnel, how it was proven, the reply-to fault found with a packet capture, and four faults planted on purpose with the log line that names each; plus a vendor-neutral [VPN build guide](01-network/s9-ipsec/vpn-build-guide.md) |
 
+**Related:** [firewall-rule-auditor](https://github.com/be-es-lab/firewall-rule-auditor) reads FW-A's export and flags rules worth a second look. Its README shows what it found, what it missed and what it can't see.
+
 Earlier work (fundamentals F1, F3 and F4, and the S1 IP plan) is in its own folders.
 
 ## How I work
@@ -58,4 +60,4 @@ Config backups (they contain password hashes and keys), private SSH keys, the tu
 
 ## Next
 
-WireGuard remote access for admins · a rule-base auditor that reads a firewall export and flags risky rules · Windows Server / Active Directory.
+WireGuard remote access for admins · Windows Server / Active Directory.
