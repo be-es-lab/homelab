@@ -28,6 +28,7 @@ The network of an invented small manufacturing company, built on my own hardware
 | [01-network/s7-mgmt](01-network/s7-mgmt/README.md) | Firewall admin access moved to a management VLAN; a side door found by scanning from the attacker's side |
 | [01-network/s8-site-b](01-network/s8-site-b/README.md) | A second site built from my own recipe, written vendor-neutral (OPNsense, pfSense, FortiGate, Sophos) |
 | [01-network/s9-ipsec](01-network/s9-ipsec/README.md) | The site-to-site tunnel, how it was proven, the reply-to fault found with a packet capture, and four faults planted on purpose with the log line that names each; plus a vendor-neutral [VPN build guide](01-network/s9-ipsec/vpn-build-guide.md) |
+| [06-local-ai](06-local-ai/README.md) | Two local AI models tested on this network: what they got right, what one of them invented, and what happened when a log and a ticket contained instructions for the AI |
 
 **Related:** [firewall-rule-auditor](https://github.com/be-es-lab/firewall-rule-auditor) reads FW-A's export and flags rules worth a second look. Its README shows what it found, what it missed and what it can't see.
 
